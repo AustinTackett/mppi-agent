@@ -32,9 +32,9 @@ The whole game (including rendering) had to be performant enough to run on an Oc
 The MPPI algorithm was implemented for a cooperative agent that tracks the player and gives them the ability to reload their weapons so they can fight the enemy UFOS while they fly through space.
 
 ## Video of the Agent's Navigation
-[![MPPI Navigation](Videos\Demo_Run_MPPI_thumbnail.png)](Videos\Demo_Run_MPPI.mp4)
+[![MPPI Navigation](Videos/Demo_Run_MPPI_thumbnail.png)](Videos/Demo_Run_MPPI.mp4)
 
 
 ## Video of the Game
 
-[![Gameplay](https://img.youtube.com/vi/gQMLAQTudEs&t=8s/0.jpg)](https://www.youtube.com/watch?v=gQMLAQTudEs&t=8s)
+[![Gameplay](https://img.youtube.com/vi/gQMLAQTudEs/0.jpg)](https://www.youtube.com/watch?v=gQMLAQTudEs&t=8s)
