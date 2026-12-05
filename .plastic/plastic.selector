@@ -1,0 +1,3 @@
+repository "SpaceExplorerVR/SpaceExplorerVR@20067576515563@cloud"
+  path "/"
+    smartbranch "/main"

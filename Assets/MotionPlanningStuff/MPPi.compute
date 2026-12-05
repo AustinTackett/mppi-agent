@@ -1,0 +1,128 @@
+#pragma kernel SampleTrajectories
+
+struct Action
+{
+    float3 dV;
+    float  dT;
+};
+
+struct Sphere
+{
+    float3 p;
+    float  r;
+};
+
+// not 16 byte aligned
+struct AgentState
+{
+    float3 p;
+    float3 v;
+    float  r;
+};
+
+uint numSteps;
+uint numObstacles;
+uint numTrajectories;
+
+float3 v0;
+float3 p0;
+float  r0;
+float3 goal;
+
+float offsetTarget;
+float beginSlowdownDistance;
+
+float obstacleWeight;
+float actionWeight;
+float goalWeight;
+float terminalVelocityWeight;
+
+float initMean;
+float initStdDev;
+
+const uint  MAX_UINT = 4294967295u;
+const float PI = 3.1415926f;
+const float E  = 2.71828f;
+
+//Input
+StructuredBuffer<Sphere> obstacles;
+StructuredBuffer<Action> initActions;
+StructuredBuffer<float3> trajectoryNoise;
+
+//Output
+RWStructuredBuffer<float>  trajectoryCosts;
+
+// How far the spheres have penetrated each other squared
+float getObstacleCost(AgentState state, Sphere obstacle)
+{   
+    float obstacleDist  = length(obstacle.p - state.p);
+    float collisionDist = obstacle.r + state.r;
+    float overlapDist   = collisionDist - obstacleDist;
+
+    float  cost = pow(max(overlapDist, 0), 2);
+    return cost;
+}
+
+// Larger changes in velocity applied over larger times take more effort
+float getActionCost(Action action)
+{
+    float  cost = dot(action.dV, action.dV);
+    return cost;
+}
+
+// Cost decreases as agent approaches goal
+float getGoalCost(AgentState state, float3 goal)
+{
+    float goalDist = length(goal - state.p);
+
+    float  cost = pow(goalDist, 2);
+    return cost;
+};
+
+// Terminal velocity should go to zero near goal
+float getTerminalVelocityCost(AgentState state, float3 goal)
+{
+    float goalDist = length(goal - state.p);
+    
+    float cost = goalDist < beginSlowdownDistance ? dot(state.v, state.v) : 0.0;
+    return cost;
+};
+
+// Get next state after applying action
+AgentState applyDynamics(AgentState state, Action action)
+{
+    state.v += action.dV;
+    state.p += state.v * action.dT;
+    return state;
+}
+
+[numthreads(32, 1, 1)]
+void SampleTrajectories(uint3 id : SV_DispatchThreadID)
+{
+    uint index = id.x;
+    if  (index >= numTrajectories) return;
+    
+    float totalCost = 0.0f;
+    AgentState state = { p0,  v0, r0 };
+    for (uint step = 0; step < numSteps; step++)
+    {
+        Action action = initActions[step];
+        float3 sampledNoise = trajectoryNoise[index*numSteps + step];
+        action.dV += sampledNoise;
+        
+        state = applyDynamics(state, action);
+
+        float obstacleCost = 0.0f;
+        for (uint i = 0; i < numObstacles; i++)
+        {
+            obstacleCost += getObstacleCost(state, obstacles[i]);
+        }
+
+        totalCost += goalWeight * getGoalCost(state, goal)
+            + actionWeight   * getActionCost(action) 
+            + obstacleWeight * obstacleCost
+            + terminalVelocityWeight * getTerminalVelocityCost(state, goal);
+    }
+
+    trajectoryCosts[index] = totalCost;
+}
