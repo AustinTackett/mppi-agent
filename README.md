@@ -16,7 +16,7 @@ Other contributors in incorporating MPPI into the game and preparing accompanyin
 ## Goal 
 
 Incorporate Model Predictive Path Integral (MPPI) control into a real time VR game for generating a motion path that avoids collision. 
-https://sites.gatech.edu/acds/mppi/
+https://sites.gatech.edu/acds/mppi/,
 https://arxiv.org/pdf/1509.01149 
 
 The original works were designed for moving real physical robots in a dynamic environment, but we wanted to implement it in a dynamic game environment.
@@ -37,6 +37,7 @@ The MPPI algorithm was implemented for a cooperative agent that tracks the playe
 
 https://github.com/user-attachments/assets/66a55c46-2a5c-40f6-8fd4-cda4acbddc94
 
+Agent (spiky looking ball with glowing aura) navigates through planets to reach the goal position.
 
 ### Video of the Game
 
